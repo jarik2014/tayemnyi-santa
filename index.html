@@ -340,7 +340,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=13#g='+sd;
+  const link=location.origin+location.pathname+'?v=14#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
@@ -379,9 +379,16 @@ function newGame(){
   try{history.replaceState(null,'','#g='+sd)}catch(e){location.hash='g='+sd}
   route();
 }
+const LASTK='santa-last';
 function route(){
   const sd=hashSeed();
-  if(!sd){shareMode=null;return home()}
+  if(!sd){
+    let last='';try{last=localStorage.getItem(LASTK)||''}catch(e){}
+    if(/[?&]new=1\b/.test(location.search)){try{localStorage.removeItem(LASTK)}catch(e){}last=''}
+    if(last&&/^[a-z0-9]{4,24}$/.test(last)){location.hash='g='+last;return route()}
+    shareMode=null;return home();
+  }
+  try{localStorage.setItem(LASTK,sd)}catch(e){}
   if(shareMode===sd)return share(sd);
   return list(sd);
 }
