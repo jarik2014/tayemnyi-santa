@@ -125,21 +125,6 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
   font-weight:600;font-size:.84rem;padding:11px 20px;border-radius:999px;letter-spacing:.01em}
 .footbtn:hover{filter:none;color:var(--gold-hi);border-color:var(--line-hi);background:rgba(230,192,120,.06)}
 .footbtn.sure{color:#f3b6bd;border-color:rgba(241,154,164,.42);background:rgba(157,53,66,.18)}
-/* password card */
-.passcard{width:min(440px,100%);margin:26px auto 0;padding:24px 22px;border:1px solid var(--line);border-radius:22px;
-  background:linear-gradient(180deg,var(--card-hi),var(--card));text-align:left;
-  box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
-  animation:rise .35s ease both}
-.passcard label{display:block;font-weight:700;margin-bottom:10px;font-size:.9rem;letter-spacing:.02em}
-.passcard input{width:100%;font:inherit;padding:13px 14px;border-radius:13px;border:1px solid var(--line);
-  background:rgba(3,14,10,.45);color:var(--cream);outline:none;
-  transition:border-color .2s,box-shadow .2s;-webkit-text-security:disc}
-.passcard input:focus{border-color:var(--line-hi);box-shadow:0 0 0 3px rgba(230,192,120,.14)}
-.passcard input.bad{border-color:#f19aa4;box-shadow:0 0 0 3px rgba(241,154,164,.15)}
-.passcard .err{color:#f19aa4;font-weight:600;font-size:.84rem;min-height:1.3em;margin:8px 0}
-.passrow{display:flex;gap:10px;flex-wrap:wrap}
-.passrow button:not(.ghost){flex:1 1 auto}
-.passcard.shake{animation:shake .35s ease}
 /* modal */
 #modal{position:fixed;inset:0;z-index:10;overflow:auto;display:flex;flex-direction:column;align-items:center;
   background:
@@ -233,15 +218,6 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 .mavwrap{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px;border:1px solid rgba(255,255,255,.35);
   box-shadow:0 0 0 2px rgba(6,20,15,.85),0 0 0 3px rgba(230,192,120,.45),0 10px 24px rgba(0,0,0,.35)}
 .mavwrap img{display:block;width:90%;height:90%;border-radius:50%;object-fit:contain;pointer-events:none;mix-blend-mode:multiply}
-#musicbtn{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:12;width:42px;height:42px;padding:0;border-radius:50%;
-  display:grid;place-items:center;font-size:1.05rem;line-height:1;
-  background:rgba(6,22,16,.78);color:var(--gold-hi);border:1px solid rgba(230,192,120,.35);
-  box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
-  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-  transition:transform .15s ease,border-color .2s}
-#musicbtn:hover{filter:none;border-color:var(--line-hi);transform:scale(1.05)}
-#musicbtn:active{transform:scale(.94)}
-#musicbtn.muted{color:var(--muted);opacity:.75}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:20}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -254,11 +230,10 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 </style>
 </head>
 <body>
-<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
 <canvas id="snow" aria-hidden="true"></canvas>
 <main><div id="app"></div></main>
 <script>
-const KEY='santa-uk-v7', PASS='хмарочка';
+const KEY='santa-uk-v7';
 const NAMES=['Оля','Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Соня','Аня','Вікторія','Лера','Маша','Маріна','Максім','Саша','Ярослав Оф','Ярик Кухар','Наталія','Людмила','Мирослава','Галина'];
 const NO_OLYA=['Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Ярик Кухар','Мирослава','Галина','Наталія','Аня','Вікторія','Соня'];
 const IDEAS=[
@@ -343,7 +318,7 @@ function foot(){
   const ft=el('div',app,'','footer');
   const r=el('button',ft,'Нова гра','footbtn');
   r.onclick=()=>{
-    if(r.dataset.sure)askPass(r);
+    if(r.dataset.sure)newGame();
     else{r.dataset.sure=1;r.textContent='Створити нову гру? Натисніть ще раз';r.classList.add('sure');}
   };
 }
@@ -354,7 +329,7 @@ function home(){
   el('div',c,'🎅','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Створити <em>гру</em>';
   const ol=el('ol',c,'','steps');
-  const l1=el('li',ol);l1.innerHTML='<b>Нова гра</b> — натисніть двічі та введіть пароль: сайт створить розподіл і посилання.';
+  const l1=el('li',ol);l1.innerHTML='<b>Нова гра</b> — натисніть двічі: сайт створить розподіл і посилання.';
   const l2=el('li',ol);l2.innerHTML='<b>Надішліть посилання</b> всім учасникам у чат.';
   const l3=el('li',ol);l3.innerHTML='<b>Кожен</b> відкриває його на своєму телефоні, тисне своє ім’я і крутить колесо.';
   el('p',c,'Один телефон — один подарунок: після прокруту телефон блокується, тож інше ім’я на ньому вже не відкрити.','cardtext');
@@ -367,7 +342,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=7#g='+sd;
+  const link=location.origin+location.pathname+'?v=8#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const copy=el('button',act,'Скопіювати посилання');
@@ -409,25 +384,6 @@ function locked(sd){
   el('h2',c,'Подарунок уже відкрито','cardtitle');
   el('p',c,'На цьому телефоні колесо вже крутили — вдруге не вийде 🤫 Гарного свята! 🎄','cardtext');
   foot();
-}
-function askPass(r){
-  const f=document.createElement('form');f.className='passcard';
-  const l=el('label',f,'Введіть пароль, щоб почати нову гру');l.htmlFor='pass';
-  const p=el('input',f);p.id='pass';p.type='text';p.autocomplete='off';p.autocapitalize='none';p.spellcheck=false;
-  p.setAttribute('aria-describedby','pass-err');
-  const err=el('p',f,'','err');err.id='pass-err';err.setAttribute('role','alert');
-  const row=el('div',f,'','passrow');
-  const okb=el('button',row,'Почати нову гру');
-  const no=el('button',row,'Скасувати','ghost');no.type='button';no.onclick=()=>route();
-  p.oninput=()=>{err.textContent='';p.classList.remove('bad')};
-  f.onsubmit=e=>{
-    e.preventDefault();
-    if(p.value.trim().toLowerCase()===PASS){newGame();return}
-    err.textContent=p.value.trim()?'Неправильний пароль. Спробуйте ще раз':'Введіть пароль';
-    p.classList.add('bad');p.value='';p.focus();
-    f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');
-  };
-  r.replaceWith(f);p.focus();
 }
 function newGame(){
   const sd=makeSeed();
@@ -615,19 +571,6 @@ function burstConfetti(){
   }
   init();addEventListener('resize',init);
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(tick);
-})();
-/* music */
-(function music(){
-  const a=document.getElementById('bgm');if(!a)return;
-  const b=document.createElement('button');b.id='musicbtn';b.type='button';b.setAttribute('aria-label','Музика');
-  document.body.append(b);
-  let want=true;try{want=localStorage.getItem('santa-music')!=='off'}catch(e){}
-  const draw=()=>{b.textContent=want?'🎵':'🔇';b.classList.toggle('muted',!want);b.setAttribute('aria-pressed',want?'true':'false')};
-  const play=()=>{if(!want)return;a.volume=.32;const p=a.play();if(p&&p.catch)p.catch(()=>{})};
-  b.onclick=()=>{want=!want;try{localStorage.setItem('santa-music',want?'on':'off')}catch(e){};if(want)play();else a.pause();draw()};
-  ['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(want&&a.paused)play()},true));
-  a.addEventListener('play',draw);a.addEventListener('pause',draw);
-  play();draw();
 })();
 try{localStorage.removeItem('santa-uk-v6')}catch(e){}
 addEventListener('hashchange',route);
