@@ -197,6 +197,7 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 .giverpill b{color:var(--gold-hi);font-weight:700}
 .result-wrap .close{padding:15px 32px;font-size:1rem;border-radius:999px}
 .revisitwrap{display:flex;justify-content:center}
+.revisitfoot{display:flex;justify-content:center;margin-top:14px}
 /* host / share / locked */
 .hostcard,.sharecard,.lockedcard{position:relative;width:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;
   padding:26px 22px;border-radius:28px;
@@ -391,45 +392,54 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=22#g='+sd;
+  const link=location.origin+location.pathname+'?v=23#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
   open.onclick=()=>{shareMode=null;list(sd)};
   el('p',c,'Якщо зробити «Нову гру» ще раз — буде новий розподіл і нове посилання; старе більше не надсилай.','smallnote');
 }
-function list(sd,preMarks){
+function list(sd,preMarks,showList){
   seed=sd;s=buildGame(sd);
   const lk=lockGet(sd);
   app.innerHTML='';
-  if(lk){
+  if(lk&&!showList){
     head('Ви вже грали — ось кому ви даруєте 🎁');
     const hold=el('div',app,'','revisitwrap');
     hold.append(buildResult(lk.who,s.n[s.to[lk.who]],true));
+    const fw=el('div',app,'','revisitfoot');
+    const bb=el('button',fw,'👀 Хто вже крутив','ghost');bb.type='button';bb.onclick=()=>list(sd,null,true);
     return;
   }
   const ms=new Set(preMarks||[]);
+  if(lk)ms.add(lk.who);
   const all=ms.size>=s.n.length;
-  const top=head(all?'Усі дізналися своїх! З Новим роком 🎉':'Знайдіть своє ім’я та крутіть колесо 🎅');
+  const top=head(all?'Усі дізналися своїх! З Новим роком 🎉':(lk?'Хто вже крутив 🎁':'Знайдіть своє ім’я та крутіть колесо 🎅'));
+  if(lk){
+    const bw=el('div',top,'','revisitfoot');
+    const bb=el('button',bw,'← Мій подарунок','ghost');bb.type='button';bb.onclick=()=>list(sd);
+  }
   const n=el('div',top,'','notice');
-  n.innerHTML='🔒 <span>'+(ms.size?'Вже крутили: '+ms.size+' із '+s.n.length+'. Тисни лише своє ім’я.':'Тисни лише своє ім’я: після прокруту телефон блокується.')+'</span>';
+  n.innerHTML='🔒 <span>'+(ms.size?'Вже крутили: '+ms.size+' із '+s.n.length+(lk?'':' · Тисни лише своє ім’я.'):(lk?'Поки ніхто не крутив.':'Тисни лише своє ім’я: після прокруту телефон блокується.'))+'</span>';
   const g=el('div',app,'','grid');
   s.n.forEach((name,i)=>{
     const vip=name==='Володимир Миколайович';
     const taken=ms.has(i);
-    const row=el(taken?'div':'button',g,'',(vip?'row vip':'row')+(taken?' done':''));
-    if(!taken){row.type='button';row.onclick=()=>wheel(i);}
+    const canSpin=!lk&&!taken;
+    const row=el(canSpin?'button':'div',g,'',(vip?'row vip':'row')+(taken?' done':'')+((!canSpin&&!taken)?' off':''));
+    if(canSpin){row.type='button';row.onclick=()=>wheel(i);}
     row.style.setProperty('--i',Math.min(i,14));
     const av=el('span',row,'','av');
     av.style.background=vip?'#f0cf8a':AVCOLORS[i%AVCOLORS.length];
     const aim=el('img',av);aim.className='avimg';aim.alt='';aim.src=AVATARS[name]||'';
     const nm=el('span',row,'','nm');const ns=el('span',nm,name);if(vip)ns.className='vipn';
     if(taken){el('small',nm,'Подарунок уже обрано');el('span',row,'✓ Вже крутила','tag');}
-    else el('span',row,'→','chev');
+    else if(canSpin)el('span',row,'→','chev');
+    else el('span',row,'🔒','chev');
   });
   if(!preMarks)ntGet(sd).then(arr=>{
-    if(seed!==sd||lockGet(sd)||document.getElementById('modal'))return;
-    if(arr.length!==ms.size||arr.some(x=>!ms.has(x)))list(sd,arr);
+    if(seed!==sd||document.getElementById('modal'))return;
+    if(arr.some(x=>!ms.has(x)))list(sd,arr,showList);
   });
 }
 function newGame(){
@@ -452,6 +462,7 @@ function route(){
   return list(sd);
 }
 function wheel(i){
+  if(lockGet(seed)){return list(seed)}
   app.innerHTML='';
   const m=el('div');m.id='modal';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');app.append(m);
   const mid=el('div',m,'','mid');
@@ -634,6 +645,7 @@ function burstConfetti(){
 })();
 try{localStorage.removeItem('santa-uk-v6')}catch(e){}
 addEventListener('hashchange',route);
+addEventListener('pageshow',e=>{if(e.persisted)route()});
 route();
 </script>
 </body>
