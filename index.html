@@ -193,6 +193,7 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 .ideas li b{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:1.02rem;
   background:rgba(230,192,120,.1);border:1px solid rgba(230,192,120,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .result-wrap .close{padding:15px 32px;font-size:1rem;border-radius:999px}
+.revisitwrap{display:flex;justify-content:center}
 /* host / share / locked */
 .hostcard,.sharecard,.lockedcard{position:relative;width:min(560px,100%);margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;
   padding:26px 22px;border-radius:28px;
@@ -330,7 +331,7 @@ function home(){
   const l1=el('li',ol);l1.innerHTML='<b>Продовжити</b> — сайт створить розподіл і посилання.';
   const l2=el('li',ol);l2.innerHTML='<b>Надішліть посилання</b> всім учасникам у чат.';
   const l3=el('li',ol);l3.innerHTML='<b>Кожен</b> відкриває його на своєму телефоні, тисне своє ім’я і крутить колесо.';
-  el('p',c,'Один телефон — один подарунок: після прокруту телефон блокується, тож інше ім’я на ньому вже не відкрити.','cardtext');
+  el('p',c,'Один телефон — один подарунок: після прокруту телефон запам’ятає ваш подарунок, і інше ім’я вже не відкрити.','cardtext');
   const go=el('button',c,'Продовжити','bigbtn');go.type='button';go.onclick=()=>newGame();
 }
 function share(sd){
@@ -340,7 +341,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=14#g='+sd;
+  const link=location.origin+location.pathname+'?v=15#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
@@ -351,26 +352,26 @@ function list(sd){
   seed=sd;s=buildGame(sd);
   const lk=lockGet(sd);
   app.innerHTML='';
-  const top=head(lk?'Цей телефон уже крутив — вдруге не вийде 🤫':'Знайдіть своє ім’я та крутіть колесо 🎅');
   if(lk){
-    const n=el('div',top,'','notice');
-    n.innerHTML='🔒 <span>Один телефон — один подарунок. Інші хай відкривають посилання на своїх телефонах.</span>';
+    head('Ви вже грали — ось ваш подарунок 🎁');
+    const hold=el('div',app,'','revisitwrap');
+    hold.append(buildResult(lk.who,s.n[s.to[lk.who]],true));
+    return;
   }
+  const top=head('Знайдіть своє ім’я та крутіть колесо 🎅');
+  const n=el('div',top,'','notice');
+  n.innerHTML='🔒 <span>Тисни лише своє ім’я: після прокруту телефон блокується.</span>';
   const g=el('div',app,'','grid');
   s.n.forEach((name,i)=>{
     const vip=name==='Володимир Миколайович';
-    const d=!!lk&&lk.who===i;
-    const off=!!lk&&!d;
-    const row=el(lk?'div':'button',g,'',(vip?'row vip':'row')+(d?' done':'')+(off?' off':''));
-    if(!lk){row.type='button';row.onclick=()=>wheel(i);}
+    const row=el('button',g,'',vip?'row vip':'row');
+    row.type='button';row.onclick=()=>wheel(i);
     row.style.setProperty('--i',Math.min(i,14));
     const av=el('span',row,'','av');
     av.style.background=vip?'#f0cf8a':AVCOLORS[i%AVCOLORS.length];
     const aim=el('img',av);aim.className='avimg';aim.alt='';aim.src=AVATARS[name]||'';
     const nm=el('span',row,'','nm');const ns=el('span',nm,name);if(vip)ns.className='vipn';
-    if(d){el('small',nm,'Подарунок уже обрано');el('span',row,'✓ Вже крутила','tag');}
-    else if(off){el('span',row,'🔒','chev');}
-    else el('span',row,'→','chev');
+    el('span',row,'→','chev');
   });
 }
 function newGame(){
@@ -481,21 +482,26 @@ function wheel(i){
     },tA);
   };
 }
-function showResult(m,i,name){
-  lockSet(seed,i);
-  m.innerHTML='';
-  const w=el('div',m,'','result-wrap');
+function buildResult(i,name,again){
+  const w=el('div','','','result-wrap');
   const o2=el('div',w,'','orn');o2.setAttribute('aria-hidden','true');el('i',o2);
   el('div',w,'🎁','gift');
   el('div',w,'Ви даруєте подарунок для','to-label');
   el('div',w,name,'to-name');
-  el('p',w,'Запам’ятайте цю сторінку — відкрити її ще раз не вийде 🤫','once');
-  const bd=el('div',w,'💝 Бюджет: 500 ₴','budget');
+  el('p',w,again?'Ви вже грали — цей подарунок ваш. Можна повертатися сюди ще раз 🤫':'Запам’ятайте: ця сторінка збереже ваш подарунок і покаже його ще раз 🤫','once');
+  el('div',w,'💝 Бюджет: 500 ₴','budget');
   const ideas=el('div',w,'','ideas');
   const h3=el('h3',ideas);h3.innerHTML='Що можна подарувати <span>за 500 ₴</span>';
   const ul=el('ul',ideas);
   const pick=ideasFor(seed,i);
   pick.forEach(([ic,txt],n)=>{const li=el('li',ul);li.style.animationDelay=(120+n*55)+'ms';el('b',li,ic);el('span',li,txt)});
+  return w;
+}
+function showResult(m,i,name){
+  lockSet(seed,i);
+  m.innerHTML='';
+  const w=buildResult(i,name,false);
+  m.append(w);
   const cl=el('button',w,'Закрити та сховати','close');cl.onclick=()=>list(seed);
   try{navigator.vibrate&&navigator.vibrate([18,70,30])}catch(e){}
   burstConfetti();
