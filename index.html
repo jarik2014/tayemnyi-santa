@@ -217,6 +217,7 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
   word-break:break-all;text-align:left;user-select:all;-webkit-user-select:all}
 .sharedactions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
 .smallnote{color:var(--muted);font-size:.75rem;margin:0;max-width:40ch;line-height:1.45}
+.bigbtn{margin-top:2px;padding:15px 40px;font-size:1.02rem;border-radius:999px}
 .avimg{display:block;width:90%;height:90%;border-radius:50%;object-fit:contain;pointer-events:none;mix-blend-mode:multiply}
 .mavwrap{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px;border:1px solid rgba(255,255,255,.35);
   box-shadow:0 0 0 2px rgba(6,20,15,.85),0 0 0 3px rgba(230,192,120,.45),0 10px 24px rgba(0,0,0,.35)}
@@ -332,11 +333,11 @@ function home(){
   el('div',c,'🎅','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Створити <em>гру</em>';
   const ol=el('ol',c,'','steps');
-  const l1=el('li',ol);l1.innerHTML='<b>Нова гра</b> — натисніть двічі: сайт створить розподіл і посилання.';
+  const l1=el('li',ol);l1.innerHTML='<b>Продовжити</b> — сайт створить розподіл і посилання.';
   const l2=el('li',ol);l2.innerHTML='<b>Надішліть посилання</b> всім учасникам у чат.';
   const l3=el('li',ol);l3.innerHTML='<b>Кожен</b> відкриває його на своєму телефоні, тисне своє ім’я і крутить колесо.';
   el('p',c,'Один телефон — один подарунок: після прокруту телефон блокується, тож інше ім’я на ньому вже не відкрити.','cardtext');
-  foot();
+  const go=el('button',c,'Продовжити','bigbtn');go.type='button';go.onclick=()=>newGame();
 }
 function share(sd){
   app.innerHTML='';
@@ -345,13 +346,12 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=9#g='+sd;
+  const link=location.origin+location.pathname+'?v=10#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
   open.onclick=()=>{shareMode=null;list(sd)};
   el('p',c,'Якщо зробити «Нову гру» ще раз — буде новий розподіл і нове посилання; старе більше не надсилай.','smallnote');
-  foot();
 }
 function list(sd){
   seed=sd;s=buildGame(sd);
