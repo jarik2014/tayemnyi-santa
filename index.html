@@ -251,7 +251,7 @@ function showResult(m,i,name){
   const ul=el('ul',ideas);
   const pick=IDEAS.slice().sort(()=>rnd(3)-1).slice(0,6);
   pick.forEach(([ic,txt])=>{const li=el('li',ul);el('b',li,ic);el('span',li,txt)});
-  const cl=el('button',w,'Закрити та сховати','close');cl.onclick=()=>{confetti();list()};
+  const cl=el('button',w,'Закрити та сховати','close');cl.onclick=list;
   burstConfetti();
 }
 function burstConfetti(){
