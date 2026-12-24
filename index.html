@@ -108,6 +108,8 @@ h1 em{font-style:italic;font-weight:600;padding-right:.05em;
 .row.done{cursor:default;opacity:.6}
 .row.done:hover{transform:none;border-color:var(--line);box-shadow:0 10px 28px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.06)}
 .row.done .nm{color:var(--muted)}
+.row.off{opacity:.3;cursor:default;filter:saturate(.55)}
+.row.off:hover{transform:none;border-color:var(--line);box-shadow:0 10px 28px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.06)}
 ".row.vip{border-color:rgba(230,192,120,.5);box-shadow:0 10px 28px rgba(0,0,0,.22),0 0 22px rgba(230,192,120,.12),inset 0 1px 0 rgba(255,255,255,.08)}
 .row.vip .av{box-shadow:0 0 0 2px rgba(6,20,15,.85),0 0 0 3px var(--gold),0 0 16px rgba(230,192,120,.45),inset 0 -3px 8px rgba(0,0,0,.2),inset 0 2px 4px rgba(255,255,255,.3)}
 .vipn{color:var(--gold-hi);font-weight:700;text-shadow:0 0 16px rgba(230,192,120,.35)}
@@ -237,7 +239,7 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 <canvas id="snow" aria-hidden="true"></canvas>
 <main><div id="app"></div></main>
 <script>
-const KEY='santa-uk-v8';
+const KEY='santa-uk-v9';
 const NAMES=['Оля','Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Соня','Аня','Вікторія','Лера','Маша','Маріна','Максім','Саша','Ярослав Оф','Ярик Кухар','Наталія','Людмила','Мирослава','Галина'];
 const NO_OLYA=['Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Ярик Кухар','Мирослава','Галина','Наталія','Аня','Вікторія','Соня'];
 const IDEAS=[
@@ -308,8 +310,8 @@ function ideasFor(sd,i){
 }
 const makeSeed=()=>{const a=new Uint8Array(5);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const hashSeed=()=>{const m=/^#g=([a-z0-9]{4,24})$/i.exec(location.hash||'');return m?m[1].toLowerCase():''};
-const doneGet=sd=>{try{const a=JSON.parse(localStorage.getItem(KEY+':'+sd));return Array.isArray(a)?a:[]}catch(e){return []}};
-const doneAdd=(sd,i)=>{try{const a=doneGet(sd);if(a.indexOf(i)<0){a.push(i);localStorage.setItem(KEY+':'+sd,JSON.stringify(a))}}catch(e){}};
+const lockGet=sd=>{try{const o=JSON.parse(localStorage.getItem(KEY+':'+sd));return (o&&typeof o.who==='number')?o:null}catch(e){return null}};
+const lockSet=(sd,i)=>{try{localStorage.setItem(KEY+':'+sd,JSON.stringify({who:i,ts:Date.now()}))}catch(e){}};
 function head(sub){
   const top=el('div',app,'','top');
   el('span',top,'🎄 Treti.dvir · ресторан «Хатина»','badge');
@@ -328,7 +330,7 @@ function home(){
   const l1=el('li',ol);l1.innerHTML='<b>Продовжити</b> — сайт створить розподіл і посилання.';
   const l2=el('li',ol);l2.innerHTML='<b>Надішліть посилання</b> всім учасникам у чат.';
   const l3=el('li',ol);l3.innerHTML='<b>Кожен</b> відкриває його на своєму телефоні, тисне своє ім’я і крутить колесо.';
-  el('p',c,'Хто покрутив — ім’я блокується (✓ Вже крутила): вдруге ним не покрутити, а телефон можна передавати далі.','cardtext');
+  el('p',c,'Один телефон — один подарунок: після прокруту телефон блокується, тож інше ім’я на ньому вже не відкрити.','cardtext');
   const go=el('button',c,'Продовжити','bigbtn');go.type='button';go.onclick=()=>newGame();
 }
 function share(sd){
@@ -338,7 +340,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=12#g='+sd;
+  const link=location.origin+location.pathname+'?v=13#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
@@ -347,31 +349,27 @@ function share(sd){
 }
 function list(sd){
   seed=sd;s=buildGame(sd);
-  const done=doneGet(sd);
-  const all=done.length===s.n.length;
+  const lk=lockGet(sd);
   app.innerHTML='';
-  const top=head(all?'Усі дізналися своїх! З Новим роком 🎉':'Знайдіть своє ім’я та крутіть колесо 🎅');
-  if(!all){
-    const pr=el('div',top,'','progress');
-    const bar=el('div',pr,'','bar');const fill=el('i',bar);
-    const pct=Math.round(done.length/s.n.length*100)+'%';
-    requestAnimationFrame(()=>{requestAnimationFrame(()=>{fill.style.width=pct})});
-    el('span',pr,'Покрутили: '+done.length+' із '+s.n.length,'pcount');
+  const top=head(lk?'Цей телефон уже крутив — вдруге не вийде 🤫':'Знайдіть своє ім’я та крутіть колесо 🎅');
+  if(lk){
     const n=el('div',top,'','notice');
-    n.innerHTML='🔒 <span>Тисни лише своє ім’я: після прокруту воно блокується.</span>';
+    n.innerHTML='🔒 <span>Один телефон — один подарунок. Інші хай відкривають посилання на своїх телефонах.</span>';
   }
   const g=el('div',app,'','grid');
   s.n.forEach((name,i)=>{
     const vip=name==='Володимир Миколайович';
-    const d=done.includes(i);
-    const row=el(d?'div':'button',g,'',(vip?'row vip':'row')+(d?' done':''));
-    if(!d){row.type='button';row.onclick=()=>wheel(i);}
+    const d=!!lk&&lk.who===i;
+    const off=!!lk&&!d;
+    const row=el(lk?'div':'button',g,'',(vip?'row vip':'row')+(d?' done':'')+(off?' off':''));
+    if(!lk){row.type='button';row.onclick=()=>wheel(i);}
     row.style.setProperty('--i',Math.min(i,14));
     const av=el('span',row,'','av');
     av.style.background=vip?'#f0cf8a':AVCOLORS[i%AVCOLORS.length];
     const aim=el('img',av);aim.className='avimg';aim.alt='';aim.src=AVATARS[name]||'';
     const nm=el('span',row,'','nm');const ns=el('span',nm,name);if(vip)ns.className='vipn';
     if(d){el('small',nm,'Подарунок уже обрано');el('span',row,'✓ Вже крутила','tag');}
+    else if(off){el('span',row,'🔒','chev');}
     else el('span',row,'→','chev');
   });
 }
@@ -477,7 +475,7 @@ function wheel(i){
   };
 }
 function showResult(m,i,name){
-  doneAdd(seed,i);
+  lockSet(seed,i);
   m.innerHTML='';
   const w=el('div',m,'','result-wrap');
   const o2=el('div',w,'','orn');o2.setAttribute('aria-hidden','true');el('i',o2);
