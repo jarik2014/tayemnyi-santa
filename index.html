@@ -237,7 +237,7 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 <canvas id="snow" aria-hidden="true"></canvas>
 <main><div id="app"></div></main>
 <script>
-const KEY='santa-uk-v7';
+const KEY='santa-uk-v8';
 const NAMES=['Оля','Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Соня','Аня','Вікторія','Лера','Маша','Маріна','Максім','Саша','Ярослав Оф','Ярик Кухар','Наталія','Людмила','Мирослава','Галина'];
 const NO_OLYA=['Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Ярик Кухар','Мирослава','Галина','Наталія','Аня','Вікторія','Соня'];
 const IDEAS=[
@@ -308,8 +308,8 @@ function ideasFor(sd,i){
 }
 const makeSeed=()=>{const a=new Uint8Array(5);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const hashSeed=()=>{const m=/^#g=([a-z0-9]{4,24})$/i.exec(location.hash||'');return m?m[1].toLowerCase():''};
-const lockGet=sd=>{try{return !!localStorage.getItem(KEY+':'+sd)}catch(e){return false}};
-const lockSet=(sd,i)=>{try{localStorage.setItem(KEY+':'+sd,JSON.stringify({who:i,ts:Date.now()}))}catch(e){}};
+const doneGet=sd=>{try{const a=JSON.parse(localStorage.getItem(KEY+':'+sd));return Array.isArray(a)?a:[]}catch(e){return []}};
+const doneAdd=(sd,i)=>{try{const a=doneGet(sd);if(a.indexOf(i)<0){a.push(i);localStorage.setItem(KEY+':'+sd,JSON.stringify(a))}}catch(e){}};
 function head(sub){
   const top=el('div',app,'','top');
   el('span',top,'🎄 Treti.dvir · ресторан «Хатина»','badge');
@@ -317,14 +317,6 @@ function head(sub){
   const h1=el('h1',top);h1.innerHTML='Гра «Таємний <em>Санта</em>»';
   el('p',top,sub,'sub');
   return top;
-}
-function foot(){
-  const ft=el('div',app,'','footer');
-  const r=el('button',ft,'Нова гра','footbtn');
-  r.onclick=()=>{
-    if(r.dataset.sure)newGame();
-    else{r.dataset.sure=1;r.textContent='Створити нову гру? Натисніть ще раз';r.classList.add('sure');}
-  };
 }
 function home(){
   app.innerHTML='';
@@ -336,7 +328,7 @@ function home(){
   const l1=el('li',ol);l1.innerHTML='<b>Продовжити</b> — сайт створить розподіл і посилання.';
   const l2=el('li',ol);l2.innerHTML='<b>Надішліть посилання</b> всім учасникам у чат.';
   const l3=el('li',ol);l3.innerHTML='<b>Кожен</b> відкриває його на своєму телефоні, тисне своє ім’я і крутить колесо.';
-  el('p',c,'Один телефон — один подарунок: після прокруту телефон блокується, тож інше ім’я на ньому вже не відкрити.','cardtext');
+  el('p',c,'Хто покрутив — ім’я блокується (✓ Вже крутила): вдруге ним не покрутити, а телефон можна передавати далі.','cardtext');
   const go=el('button',c,'Продовжити','bigbtn');go.type='button';go.onclick=()=>newGame();
 }
 function share(sd){
@@ -346,7 +338,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=10#g='+sd;
+  const link=location.origin+location.pathname+'?v=12#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
@@ -355,32 +347,33 @@ function share(sd){
 }
 function list(sd){
   seed=sd;s=buildGame(sd);
+  const done=doneGet(sd);
+  const all=done.length===s.n.length;
   app.innerHTML='';
-  const top=head('Знайдіть своє ім’я та крутіть колесо 🎅');
-  const n=el('div',top,'','notice');
-  n.innerHTML='🔒 <span>Один телефон — один подарунок. Тисни лише своє ім’я.</span>';
+  const top=head(all?'Усі дізналися своїх! З Новим роком 🎉':'Знайдіть своє ім’я та крутіть колесо 🎅');
+  if(!all){
+    const pr=el('div',top,'','progress');
+    const bar=el('div',pr,'','bar');const fill=el('i',bar);
+    const pct=Math.round(done.length/s.n.length*100)+'%';
+    requestAnimationFrame(()=>{requestAnimationFrame(()=>{fill.style.width=pct})});
+    el('span',pr,'Покрутили: '+done.length+' із '+s.n.length,'pcount');
+    const n=el('div',top,'','notice');
+    n.innerHTML='🔒 <span>Тисни лише своє ім’я: після прокруту воно блокується.</span>';
+  }
   const g=el('div',app,'','grid');
   s.n.forEach((name,i)=>{
     const vip=name==='Володимир Миколайович';
-    const row=el('button',g,'',vip?'row vip':'row');
-    row.type='button';row.onclick=()=>wheel(i);
+    const d=done.includes(i);
+    const row=el(d?'div':'button',g,'',(vip?'row vip':'row')+(d?' done':''));
+    if(!d){row.type='button';row.onclick=()=>wheel(i);}
     row.style.setProperty('--i',Math.min(i,14));
     const av=el('span',row,'','av');
     av.style.background=vip?'#f0cf8a':AVCOLORS[i%AVCOLORS.length];
     const aim=el('img',av);aim.className='avimg';aim.alt='';aim.src=AVATARS[name]||'';
     const nm=el('span',row,'','nm');const ns=el('span',nm,name);if(vip)ns.className='vipn';
-    el('span',row,'→','chev');
+    if(d){el('small',nm,'Подарунок уже обрано');el('span',row,'✓ Вже крутила','tag');}
+    else el('span',row,'→','chev');
   });
-  foot();
-}
-function locked(sd){
-  app.innerHTML='';
-  head('Цей телефон уже зіграв 🎁');
-  const c=el('div',app,'','lockedcard');
-  el('div',c,'🎁','lockicon');
-  el('h2',c,'Подарунок уже відкрито','cardtitle');
-  el('p',c,'На цьому телефоні колесо вже крутили — вдруге не вийде 🤫 Гарного свята! 🎄','cardtext');
-  foot();
 }
 function newGame(){
   const sd=makeSeed();
@@ -392,7 +385,6 @@ function route(){
   const sd=hashSeed();
   if(!sd){shareMode=null;return home()}
   if(shareMode===sd)return share(sd);
-  if(lockGet(sd))return locked(sd);
   return list(sd);
 }
 function wheel(i){
@@ -485,7 +477,7 @@ function wheel(i){
   };
 }
 function showResult(m,i,name){
-  lockSet(seed,i);
+  doneAdd(seed,i);
   m.innerHTML='';
   const w=el('div',m,'','result-wrap');
   const o2=el('div',w,'','orn');o2.setAttribute('aria-hidden','true');el('i',o2);
@@ -499,7 +491,7 @@ function showResult(m,i,name){
   const ul=el('ul',ideas);
   const pick=ideasFor(seed,i);
   pick.forEach(([ic,txt],n)=>{const li=el('li',ul);li.style.animationDelay=(120+n*55)+'ms';el('b',li,ic);el('span',li,txt)});
-  const cl=el('button',w,'Закрити та сховати','close');cl.onclick=()=>locked(seed);
+  const cl=el('button',w,'Закрити та сховати','close');cl.onclick=()=>list(seed);
   try{navigator.vibrate&&navigator.vibrate([18,70,30])}catch(e){}
   burstConfetti();
 }
