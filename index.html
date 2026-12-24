@@ -243,7 +243,7 @@ button.ghost:hover{filter:none;border-color:var(--line-hi);background:rgba(230,1
 <canvas id="snow" aria-hidden="true"></canvas>
 <main><div id="app"></div></main>
 <script>
-const KEY='santa-uk-v10';
+const KEY='santa-uk-v11';
 const NAMES=['Оля','Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Соня','Аня','Вікторія','Лера','Маша','Маріна','Максім','Саша','Ярослав Оф','Ярик Кухар','Наталія','Людмила','Мирослава','Галина'];
 const NO_OLYA=['Володимир Миколайович','Анна Сергіївна','Ксенія','Ілля','Ярик Кухар','Мирослава','Галина','Наталія','Аня','Вікторія','Соня'];
 const IDEAS=[
@@ -380,7 +380,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=19#g='+sd;
+  const link=location.origin+location.pathname+'?v=20#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
