@@ -380,7 +380,7 @@ function share(sd){
   el('div',c,'🎁','hosticon');
   const t=el('h2',c,'','cardtitle');t.innerHTML='Гру <em>створено</em>';
   el('p',c,'Кожен відкриває це посилання на своєму телефоні, тисне своє ім’я і крутить колесо.','cardtext');
-  const link=location.origin+location.pathname+'?v=18#g='+sd;
+  const link=location.origin+location.pathname+'?v=19#g='+sd;
   el('div',c,link,'linkbox');
   const act=el('div',c,'','sharedactions');
   const open=el('button',act,'Продовжити');
@@ -392,7 +392,7 @@ function list(sd){
   const lk=lockGet(sd);
   app.innerHTML='';
   if(lk){
-    head('Ви вже грали — ось ваш подарунок 🎁');
+    head('Ви вже грали — ось кому ви даруєте 🎁');
     const hold=el('div',app,'','revisitwrap');
     hold.append(buildResult(lk.who,s.n[s.to[lk.who]],true));
     return;
@@ -528,7 +528,7 @@ function buildResult(i,name,again){
   el('div',w,'🎁','gift');
   el('div',w,'Ви даруєте подарунок для','to-label');
   el('div',w,name,'to-name');
-  el('p',w,again?'Ви вже грали — цей подарунок ваш. Можна повертатися сюди ще раз 🤫':'Запам’ятайте: ця сторінка збереже ваш подарунок і покаже його ще раз 🤫','once');
+  el('p',w,again?'Ви вже грали — ви даруєте подарунок для цієї людини. Можна повертатися сюди ще раз 🤫':'Запам’ятайте: ця сторінка збережеться — відкрийте її ще раз, і побачите, кому ви даруєте 🤫','once');
   el('div',w,'💝 Бюджет: 500 ₴','budget');
   const ideas=el('div',w,'','ideas');
   const h3=el('h3',ideas);h3.innerHTML='Що можна подарувати <span>за 500 ₴</span>';
