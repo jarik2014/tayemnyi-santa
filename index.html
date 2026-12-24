@@ -13,7 +13,7 @@
   --bg:#0c261f; --bg2:#12382c; --card:rgba(255,250,240,.055); --card-hi:rgba(255,250,240,.09);
   --cream:#f7f0e1; --muted:#a9c2b6; --gold:#e0b96f; --gold-dim:#a8843f; --wine:#a33b49;
   --emerald:#1e5a46; --teal:#2c7263; --line:rgba(224,185,111,.22);
-  --serif:"Lora",Georgia,serif; --sans:"Manrope",system-ui,-apple-system,sans-serif;
+  --serif:"Lora",Georgia,serif; --sans:"Manrope",system-ui,-apple-system,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
@@ -40,11 +40,13 @@ h1 em{font-style:italic;color:var(--gold);font-weight:500}
 .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#a8843f,#f1ce8b);transition:width .5s ease}
 .pcount{font-size:.85rem;color:var(--muted);white-space:nowrap;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
-.row{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:18px;
+.row{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:18px;width:100%;text-align:left;color:var(--cream);font:inherit;cursor:pointer;
   background:linear-gradient(180deg,var(--card-hi),var(--card));border:1px solid var(--line);
   box-shadow:0 10px 28px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.05);
   transition:transform .18s ease, border-color .18s ease, background .18s ease}
-.row:hover{border-color:rgba(224,185,111,.45)}
+.row:hover{border-color:rgba(224,185,111,.45);transform:translateY(-1px)}
+.chev{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#0c261f;font-weight:800;
+  background:linear-gradient(180deg,#f1ce8b,#d7a855);box-shadow:0 4px 12px rgba(224,185,111,.25)}
 .av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;
   font:600 1.15rem var(--serif);color:#12271f;border:1px solid rgba(255,255,255,.25);box-shadow:inset 0 -2px 6px rgba(0,0,0,.18)}
 .row .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;line-height:1.25}
@@ -66,6 +68,7 @@ button.ghost{background:transparent;color:var(--cream);border:1px solid var(--li
   overflow:auto;display:flex;flex-direction:column;align-items:center;
   padding:calc(22px + env(safe-area-inset-top,0px)) 16px calc(26px + env(safe-area-inset-bottom,0px));
   animation:fade .25s ease}
+.mid{margin:auto;width:100%;display:flex;flex-direction:column;align-items:center}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .mhead{font:600 clamp(1.4rem,5vw,2rem)/1.2 var(--serif);text-align:center;margin:4px 0 6px}
 .mhead em{color:var(--gold);font-style:italic}
@@ -77,7 +80,7 @@ button.ghost{background:transparent;color:var(--cream);border:1px solid var(--li
 .wheelbox .hub{position:absolute;left:50%;top:50%;width:19%;height:19%;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle at 35% 30%, #fff7e6, #e8c98c 70%, #b8904d);display:grid;place-items:center;
   font-size:clamp(1rem,4.5vw,1.5rem);box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 #fff;z-index:2;pointer-events:none}
-.ptr{position:absolute;left:50%;top:-13px;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.ptr{position:absolute;left:50%;top:-26px;transform:translateX(-50%);z-index:3;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
 .mbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .mbtns button{padding:14px 26px;font-size:1rem}
 .mbtns .ghost{padding:14px 20px;font-size:.9rem}
@@ -147,12 +150,14 @@ function list(){
   el('span',pr,'Покрутили: '+s.done.length+' із '+s.n.length,'pcount');
   const g=el('div',app,'','grid');
   s.n.forEach((name,i)=>{
-    const d=s.done.includes(i),row=el('div',g,'',d?'row done':'row');
+    const d=s.done.includes(i);
+    const row=el(d?'div':'button',g,'',d?'row done':'row');
+    if(!d)row.type='button',row.onclick=()=>wheel(i);
     const av=el('span',row,[...name][0].toUpperCase(),'av');
     av.style.background=AVCOLORS[i%AVCOLORS.length];
-    const nm=el('span',row,'','nm');el('div',nm,name);
+    const nm=el('span',row,'','nm');el('span',nm,name);
     if(d){el('small',nm,'Подарунок уже обрано');el('span',row,'✓ Відкрито','tag')}
-    else el('button',row,'Крутити колесо').onclick=()=>wheel(i);
+    else el('span',row,'→','chev');
   });
   const ft=el('div',app,'','footer');
   const r=el('button',ft,'Нова гра','footbtn');
@@ -186,9 +191,10 @@ function askPass(r){
 function wheel(i){
   app.innerHTML='';
   const m=el('div');m.id='modal';app.append(m);
-  el('div',m, s.n[i]+', ваша черга!','mhead');
-  el('p',m,'Крутіть колесо — і дізнаєтесь, кому дарувати 🎁','tip');
-  const box=el('div',m,'','wheelbox');
+  const mid=el('div',m,'','mid');
+  el('div',mid, s.n[i]+', ваша черга!','mhead');
+  el('p',mid,'Крутіть колесо — і дізнаєтесь, кому дарувати 🎁','tip');
+  const box=el('div',mid,'','wheelbox');
   const cv=el('canvas',box);cv.width=cv.height=760;
   const hub=el('div',box,'🎁','hub');
   const ptr=el('div',box,'','ptr');
@@ -204,7 +210,7 @@ function wheel(i){
     ctx.strokeStyle='rgba(247,240,225,.35)';ctx.lineWidth=2;ctx.stroke();
     // label: fit by width
     let font=30,lbl=names[k];
-    const maxW=R-92;
+    const maxW=R-30-92;
     ctx.font='600 '+font+'px Manrope, system-ui';
     if(ctx.measureText(lbl).width>maxW){
       // shrink first down to 20
@@ -220,7 +226,7 @@ function wheel(i){
   // rim
   ctx.beginPath();ctx.arc(cx,cx,R+2,0,Math.PI*2);ctx.strokeStyle='#e0b96f';ctx.lineWidth=8;ctx.stroke();
   for(let k=0;k<N;k++){const a=k*step+step/2;ctx.beginPath();ctx.arc(cx+Math.cos(a)*(R-16),cx+Math.sin(a)*(R-16),4.5,0,Math.PI*2);ctx.fillStyle='rgba(12,38,31,.75)';ctx.fill();}
-  const btns=el('div',m,'','mbtns');
+  const btns=el('div',mid,'','mbtns');
   const b=el('button',btns,'Крутити колесо');
   const back=el('button',btns,'Це не я, назад','ghost');back.onclick=list;
   let spinning=false;
@@ -234,7 +240,7 @@ function wheel(i){
     cv.style.transition='transform '+t+'ms cubic-bezier(.12,.62,.08,1)';
     const target=360*6+270-(k+.5)*360/N;
     cv.style.transform='rotate('+target+'deg)';
-    setTimeout(()=>{showResult(m,i,name)},t+450);
+    setTimeout(()=>{showResult(mid,i,name)},t+450);
   };
 }
 function showResult(m,i,name){
